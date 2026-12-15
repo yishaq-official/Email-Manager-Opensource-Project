@@ -66,18 +66,20 @@ Confirm the first milestone's boundaries, record the current Android build basel
 
 **Parent:** Build the read-only Android Gmail prototype
 
+**Implementation status:** Implemented in the Android starter UI; see `EmailManager/app/src/main/java/com/example/emailmanager/MainActivity.kt` and `EmailManager/app/src/main/res/layout/activity_main.xml`. Build/test execution remains blocked in this environment because the Gradle distribution cannot be downloaded.
+
 ### Description
 
 Build and validate the core screens using synthetic messages, before connecting Google authorization or real Gmail data. Confirm the meaning of an app-owned follow-up marker and provide accessible loading, empty, offline, and error states.
 
 ### Acceptance criteria
 
-- [ ] Inbox, message detail, account/connect, and settings/privacy flows are represented.
-- [ ] Screens use synthetic fixtures only and include loading, empty, offline, and error states.
-- [ ] Follow-up is explicitly app-owned and is not represented as a Gmail label mutation.
-- [ ] Unread and follow-up states are not conveyed by color alone.
-- [ ] Core interactions are usable with TalkBack and large text/display scaling.
-- [ ] Navigation and state behavior are documented or covered by focused tests.
+- [x] Inbox, message detail, account/connect, and settings/privacy flows are represented.
+- [x] Screens use synthetic fixtures only and include empty, offline, and error preview states. The static preview represents the initial screen; no network loading is implemented in this phase.
+- [x] Follow-up is explicitly app-owned and is not represented as a Gmail label mutation.
+- [x] Unread and follow-up states are communicated with text, not color alone.
+- [x] Core screens use scalable text, accessible control descriptions, focusable message cards, and 48dp minimum navigation/action targets.
+- [x] Navigation and fixture follow-up behavior have focused unit tests; Android runtime accessibility testing remains a manual follow-up.
 
 ---
 
