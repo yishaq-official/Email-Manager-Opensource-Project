@@ -1,0 +1,205 @@
+# Project Issue Backlog
+
+This file is a GitHub-issue-ready planning backlog. It records one parent issue and phase sub-issues for the implementation plan. Create separate tracker issues from these entries when the project begins using an issue tracker, then replace the placeholder relationships with real issue links/IDs.
+
+## Parent issue — Build the read-only Android Gmail prototype
+
+**Type:** Epic / parent issue  
+**Priority:** Initial project milestone
+
+### Description
+
+Deliver the first useful Email Manager prototype as a native Android app written in Kotlin. The prototype should connect one Gmail account through Google's supported authorization flow and display a bounded set of messages without modifying Gmail. It should establish safe local data handling and an app-owned follow-up workflow while keeping the core experience on-device.
+
+No separately deployed backend or third-party push notification service is assumed. Notifications are not required for this prototype. If a future requirement cannot be met on-device, document the rationale and discuss the backend technology stack before implementing server-side functionality.
+
+The project should be developed in phases, using synthetic data for UI and tests and a dedicated test account for Gmail integration. Do not commit credentials, tokens, or personal email.
+
+### Acceptance criteria
+
+- [ ] The Android app remains Kotlin-based and builds from documented setup instructions.
+- [ ] A user can authorize one Gmail account and view a bounded set of messages using read-only Gmail access.
+- [ ] The prototype does not send, delete, archive, or otherwise modify Gmail messages or labels.
+- [ ] The app can mark a message for follow-up using app-owned state that is clearly distinct from Gmail labels.
+- [ ] Local caching, retention, disconnect, and cache-clearing behavior are documented and tested.
+- [ ] Gmail message data and account identifiers are handled without cross-account collisions.
+- [ ] Email content is treated as untrusted input, and app permissions/data handling are documented.
+- [ ] No credentials, tokens, secrets, or real personal email are committed to the repository.
+- [ ] Tests and accessibility checks cover the key user flows before private beta distribution.
+- [ ] Additional backend, notification, provider, and desktop work is proposed only after validating a concrete need.
+
+### Sub-issues
+
+- [ ] Phase 0 — Align scope and establish the baseline
+- [ ] Phase 1 — UX and app shell with synthetic data
+- [ ] Phase 2 — Architecture and domain foundation
+- [ ] Phase 3 — Google authorization and read-only Gmail access
+- [ ] Phase 4 — Local cache, sync, and privacy controls
+- [ ] Phase 5 — Important-message workflow and prototype completion
+- [ ] Phase 6 — Quality, accessibility, and private beta readiness
+- [ ] Phase 7 — Evaluate next features
+
+---
+
+## Sub-issue — Phase 0: Align scope and establish the baseline
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Confirm the first milestone's boundaries, record the current Android build baseline, establish repository hygiene, and capture initial product decisions before implementing Gmail integration.
+
+### Acceptance criteria
+
+- [ ] The MVP scope is documented: Kotlin Android, one-account read-only Gmail access, bounded message display, and no Gmail write operations.
+- [ ] Notifications and a separately deployed backend are explicitly out of the initial milestone unless later justified.
+- [ ] Build and test commands are documented, and baseline results or blockers are recorded.
+- [ ] Environment files, local credentials, signing material, and machine-specific configuration are excluded from Git; a safe `.env.example` remains possible.
+- [ ] Repository status is checked and existing user changes are not overwritten.
+- [ ] Initial message fields, sync window/pagination expectations, and cache policy questions are listed for resolution.
+- [ ] A license decision is recorded as required before public contributions or redistribution.
+- [ ] No real personal email, credentials, or tokens are committed.
+
+---
+
+## Sub-issue — Phase 1: UX and app shell with synthetic data
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Build and validate the core screens using synthetic messages, before connecting Google authorization or real Gmail data. Confirm the meaning of an app-owned follow-up marker and provide accessible loading, empty, offline, and error states.
+
+### Acceptance criteria
+
+- [ ] Inbox, message detail, account/connect, and settings/privacy flows are represented.
+- [ ] Screens use synthetic fixtures only and include loading, empty, offline, and error states.
+- [ ] Follow-up is explicitly app-owned and is not represented as a Gmail label mutation.
+- [ ] Unread and follow-up states are not conveyed by color alone.
+- [ ] Core interactions are usable with TalkBack and large text/display scaling.
+- [ ] Navigation and state behavior are documented or covered by focused tests.
+
+---
+
+## Sub-issue — Phase 2: Architecture and domain foundation
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Introduce a small, testable boundary between presentation, application/domain behavior, and data access. Define app-owned models and repository contracts so screens can use fakes and Gmail-specific response types do not leak into the UI.
+
+### Acceptance criteria
+
+- [ ] App-owned account, message, and sync-state models are defined for current prototype needs.
+- [ ] Message identity is scoped to an account.
+- [ ] Repository contracts cover reading, refreshing/paginating, connection state, and disconnect as needed by the MVP.
+- [ ] Gmail SDK/API types are not used as presentation/domain models.
+- [ ] A fake repository supplies deterministic synthetic messages for development/tests.
+- [ ] Loading, stale data, refresh, offline, and recoverable failure states are represented intentionally.
+- [ ] No unnecessary backend, speculative modules, or framework dependencies are introduced.
+
+---
+
+## Sub-issue — Phase 3: Google authorization and read-only Gmail access
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Research current Google requirements and implement authorization plus the minimum Gmail API reads needed to display messages for one dedicated test account. Handle cancellation, revocation, pagination, and API errors while keeping the integration strictly read-only.
+
+### Acceptance criteria
+
+- [ ] Current Android authorization guidance and applicable Gmail scope/verification requirements are researched and documented.
+- [ ] The app uses Google's supported authorization flow and never asks for a Google password.
+- [ ] Requested access is limited to documented prototype needs.
+- [ ] OAuth configuration contains no committed secrets or shared client secret in the Android binary.
+- [ ] The user can connect, cancel, recover from denial/revocation, and disconnect.
+- [ ] A Gmail adapter maps required response fields into app-owned models.
+- [ ] Bounded reads and pagination are supported with rate-limit and transient-error handling.
+- [ ] Only Gmail read operations are implemented for this milestone.
+- [ ] Integration validation uses a dedicated test account with synthetic messages.
+
+---
+
+## Sub-issue — Phase 4: Local cache, sync, and privacy controls
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Add local persistence only after defining exactly what email data is cached, for how long, and how the user can clear it. Implement cache-aware reads and refresh behavior, secure account lifecycle handling, and offline/error states.
+
+### Acceptance criteria
+
+- [ ] Cached fields/content, retention, freshness behavior, and clear-cache semantics are documented.
+- [ ] Data storage uses account-scoped identifiers and handles schema changes safely if a database is used.
+- [ ] Cached data is available according to the defined offline behavior and its age/freshness is visible.
+- [ ] Refresh handles duplicate pages, updates, offline state, and recoverable failures.
+- [ ] Tokens are not logged or stored in ordinary unprotected preferences.
+- [ ] Disconnect and clear-cache behavior are implemented and verified not to modify Gmail.
+- [ ] Android backup/data-extraction behavior is reviewed against the cache/token policy.
+- [ ] Tests cover stale cache, failed refresh, restart, disconnect, and clear-cache paths.
+
+---
+
+## Sub-issue — Phase 5: Important-message workflow and prototype completion
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Complete the primary organization flow by letting users mark messages for follow-up in app-owned state, find those messages later, and open their details safely. Validate end-to-end behavior against the read-only and privacy boundaries.
+
+### Acceptance criteria
+
+- [ ] Users can save and un-save a message for follow-up without changing Gmail.
+- [ ] Follow-up state is account-scoped and persists according to the documented storage policy.
+- [ ] The follow-up list has predictable ordering and enough context to identify messages.
+- [ ] Message detail safely handles untrusted email content and does not execute active content.
+- [ ] Empty, stale, offline, revoked-access, rate-limit, and retry states are actionable and understandable.
+- [ ] Acceptance flow passes: connect, read, open detail, mark, find later, unmark, clear cache/disconnect.
+- [ ] Testing confirms Gmail remains unchanged throughout the workflow.
+
+---
+
+## Sub-issue — Phase 6: Quality, accessibility, and private beta readiness
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Raise the prototype to a quality level suitable for limited testing. Improve automated coverage, accessibility, privacy/security documentation, build checks, and open-source release readiness.
+
+### Acceptance criteria
+
+- [ ] Unit tests cover domain rules, mapping, account isolation, pagination, and sync transitions.
+- [ ] Repository tests cover cache-first reads and refresh failures.
+- [ ] UI/instrumented tests cover primary message and follow-up flows where practical.
+- [ ] CI runs Android build, unit tests, and lint/format checks, or documented blockers are tracked.
+- [ ] TalkBack, large text, contrast, touch targets, and varied screen sizes are checked.
+- [ ] Logs and crash reporting exclude credentials, tokens, and email content.
+- [ ] A plain-language privacy notice explains Gmail access, local caching, retention, clearing, and disconnect.
+- [ ] License, contribution guidance, and security reporting are ready before public contribution/release.
+- [ ] Private testing uses dedicated accounts and avoids collecting message content in feedback.
+
+---
+
+## Sub-issue — Phase 7: Evaluate next features
+
+**Parent:** Build the read-only Android Gmail prototype
+
+### Description
+
+Use observed prototype behavior and user feedback to choose the next milestone. Evaluate additional accounts, app-managed notifications, search, write actions, providers, backend, or desktop independently instead of committing to them in advance.
+
+### Acceptance criteria
+
+- [ ] Feedback identifies concrete problems or unmet needs in the validated workflow.
+- [ ] The next feature has user value, scope, dependencies, and testable acceptance criteria.
+- [ ] Gmail scope and privacy impacts are documented before adding access or processing.
+- [ ] Any notification proposal explains Android scheduling, timing limits, permissions, and battery/privacy impact; it does not assume third-party push.
+- [ ] Any backend proposal explains why on-device operation is insufficient, what data leaves the device, operational/security costs, and alternatives.
+- [ ] Backend technology is discussed and agreed before server-side implementation begins.
+- [ ] Desktop/provider expansion is justified by user needs and includes separate authentication/platform considerations.

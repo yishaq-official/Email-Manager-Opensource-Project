@@ -12,7 +12,12 @@ An open-source email organization app focused on helping people keep important m
 - **No separate server by default:** Aim for a fully functional app without operating a project backend or depending on third-party deployment. Add server-side functionality only if a demonstrated requirement cannot be met appropriately on-device. Discuss and agree on the backend and its technology stack before introducing one.
 - **Secrets and local configuration:** Environment files and secrets must not be committed. Keep them ignored by Git; provide only placeholder examples when configuration documentation is needed.
 
-See [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) for the product analysis, proposed architecture, feature roadmap, security and accessibility guidance, and milestone details.
+See the project documentation for more detail:
+
+- [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) — product analysis, feature roadmap, and design principles.
+- [`docs/FOLDER_STRUCTURE.md`](docs/FOLDER_STRUCTURE.md) — proposed repository and package structure.
+- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — phased implementation activities and milestone exit criteria.
+- [`docs/ISSUES.md`](docs/ISSUES.md) — parent project issue and phase sub-issues with descriptions and acceptance criteria.
 
 ## Current project structure
 
@@ -49,7 +54,7 @@ You can also use the Gradle wrapper from the `EmailManager/` directory:
 ./gradlew assembleDebug
 ```
 
-These commands validate/build the current scaffold; they do not indicate that Gmail functionality is available yet.
+These commands validate/build the current scaffold; they do not indicate that Gmail functionality is available yet. If the wrapper script is not executable in your checkout, use `sh gradlew test` or `sh gradlew assembleDebug`.
 
 ## Planned first milestone: read-only Gmail prototype
 

@@ -1,0 +1,15 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+*.env
+
+# Local credentials and signing material
+*.jks
+*.keystore
+secrets.properties
+local.properties
+
+# Common local tooling files
+.DS_Store
+.idea/
