@@ -1,7 +1,10 @@
 package com.example.emailmanager
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.example.emailmanager.data.gmail.GmailApiClient
 import com.example.emailmanager.data.gmail.GmailEmailRepository
+import com.example.emailmanager.data.local.EmailCacheStore
 import com.example.emailmanager.domain.model.SyncState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -11,9 +14,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GmailEmailRepositoryTest {
+    private fun repository(apiFactory: (String, String) -> GmailApiClient): GmailEmailRepository {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.deleteDatabase("email_cache.db")
+        return GmailEmailRepository(EmailCacheStore(context), apiFactory)
+    }
+
     @Test
     fun requiresConnectedAccountBeforeRefresh() = runBlocking {
-        val repository = GmailEmailRepository()
+        val repository = repository { _, _ -> error("API must not be called when disconnected") }
 
         val result = repository.refresh("person@example.test")
 
@@ -22,7 +31,7 @@ class GmailEmailRepositoryTest {
 
     @Test
     fun refreshMapsMessagesAndDisconnectClearsTokenAndMessages() = runBlocking {
-        val repository = GmailEmailRepository { accountId, token ->
+        val repository = repository { accountId, token ->
             assertEquals("person@example.test", accountId)
             assertEquals("temporary-token", token)
             FakeGmailClient(accountId)
@@ -45,7 +54,7 @@ class GmailEmailRepositoryTest {
 
     @Test
     fun unauthorizedResponseSetsNonRetryableState() = runBlocking {
-        val repository = GmailEmailRepository { _, _ ->
+        val repository = repository { _, _ ->
             FakeGmailClient("person@example.test", failWithUnauthorized = true)
         }
         repository.setAuthorization("person@example.test", "temporary-token")

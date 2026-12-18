@@ -30,11 +30,18 @@ class EmailCacheStore(context: Context) : SQLiteOpenHelper(
                 PRIMARY KEY (account_id, message_id)
             )""".trimIndent()
         )
+        db.execSQL(
+            """CREATE TABLE $TABLE_SYNC (
+                account_id TEXT PRIMARY KEY NOT NULL,
+                last_successful_sync INTEGER NOT NULL
+            )""".trimIndent()
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE $TABLE_MESSAGES ADD COLUMN is_follow_up INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("CREATE TABLE $TABLE_SYNC (account_id TEXT PRIMARY KEY NOT NULL, last_successful_sync INTEGER NOT NULL)")
         }
     }
 
@@ -105,11 +112,19 @@ class EmailCacheStore(context: Context) : SQLiteOpenHelper(
                 }
                 db.insertWithOnConflict(TABLE_MESSAGES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
             }
-            purgeExpired(db)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
+    }
+
+    @Synchronized
+    fun markSyncSucceeded(accountId: String, timestamp: Long = System.currentTimeMillis()) {
+        val values = ContentValues().apply {
+            put("account_id", accountId)
+            put("last_successful_sync", timestamp)
+        }
+        writableDatabase.insertWithOnConflict(TABLE_SYNC, null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     @Synchronized
@@ -126,11 +141,13 @@ class EmailCacheStore(context: Context) : SQLiteOpenHelper(
     @Synchronized
     fun clearAccount(accountId: String) {
         writableDatabase.delete(TABLE_MESSAGES, "account_id = ?", arrayOf(accountId))
+        writableDatabase.delete(TABLE_SYNC, "account_id = ?", arrayOf(accountId))
     }
 
     @Synchronized
     fun clearAll() {
         writableDatabase.delete(TABLE_MESSAGES, null, null)
+        writableDatabase.delete(TABLE_SYNC, null, null)
     }
 
     @Synchronized
@@ -138,10 +155,10 @@ class EmailCacheStore(context: Context) : SQLiteOpenHelper(
         val db = readableDatabase
         purgeExpired(db)
         db.rawQuery(
-            "SELECT MAX(cached_at) FROM $TABLE_MESSAGES WHERE account_id = ?",
+            "SELECT last_successful_sync FROM $TABLE_SYNC WHERE account_id = ?",
             arrayOf(accountId)
         ).use { cursor ->
-            return if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+            return if (cursor.moveToFirst()) cursor.getLong(0) else null
         }
     }
 
@@ -155,8 +172,9 @@ class EmailCacheStore(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "email_cache.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE_MESSAGES = "cached_messages"
+        private const val TABLE_SYNC = "sync_metadata"
         private const val CACHE_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
         private val MESSAGE_COLUMNS = arrayOf(
             "account_id", "message_id", "sender_name", "sender_address", "subject",

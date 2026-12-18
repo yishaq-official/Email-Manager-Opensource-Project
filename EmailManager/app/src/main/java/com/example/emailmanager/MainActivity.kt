@@ -152,6 +152,9 @@ class MainActivity : AppCompatActivity() {
             addButton(getString(R.string.gmail_refresh)) { refreshGmailMessages() }
             val lastSync = (gmailRepository.getSyncState(account.id) as? SyncState.Ready)?.lastSuccessfulSync
             if (lastSync != null) addText(getString(R.string.last_synced_at, lastSync), style = R.style.CaptionText)
+            else if (gmailRepository.getSyncState(account.id) is SyncState.Idle) {
+                addText(getString(R.string.never_synced), style = R.style.CaptionText)
+            }
             when (val state = gmailRepository.getSyncState(account.id)) {
                 SyncState.Loading -> addText(getString(R.string.gmail_loading), style = R.style.StatusText)
                 SyncState.Offline -> addText(getString(R.string.offline_state), style = R.style.StatusText)

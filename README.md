@@ -18,6 +18,8 @@ See the project documentation for more detail:
 - [`docs/FOLDER_STRUCTURE.md`](docs/FOLDER_STRUCTURE.md) — proposed repository and package structure.
 - [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — phased implementation activities and milestone exit criteria.
 - [`docs/ISSUES.md`](docs/ISSUES.md) — parent project issue and phase sub-issues with descriptions and acceptance criteria.
+- [`docs/GMAIL_SETUP.md`](docs/GMAIL_SETUP.md) — Google Cloud, OAuth, and Gmail API setup notes.
+- [`docs/CACHE_POLICY.md`](docs/CACHE_POLICY.md) — locally cached email fields, retention, backup, and clearing policy.
 
 ## Current project structure
 

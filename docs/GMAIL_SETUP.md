@@ -1,6 +1,6 @@
 # Gmail API development setup
 
-This guide configures the Android prototype for a **single-account, read-only Gmail integration**. Google Cloud configuration is user-owned and is not committed to this repository.
+This guide configures the Android prototype for a **single-account, read-only Gmail integration**. Google Cloud configuration is user-owned and is not committed to this repository. See [`CACHE_POLICY.md`](CACHE_POLICY.md) for the current on-device cache policy.
 
 ## Important access and verification note
 
@@ -34,14 +34,14 @@ Do not commit `local.properties`, client secrets, tokens, or signing keys. Do no
 - Confirm account cancellation and denial leave the app usable.
 - Confirm the app only makes Gmail `GET` calls and does not modify email or labels.
 - Do not capture or share access tokens, message bodies, or screenshots containing real email.
-- The current implementation stores fetched message data and the access token only in memory. Restarting the process removes that local state; persistent caching and token lifecycle are not implemented in this phase.
+- Fetched message data is cached in the app-private SQLite database according to [`CACHE_POLICY.md`](CACHE_POLICY.md). OAuth access tokens remain memory-only and are not persisted.
 
 ## Current scope limitations
 
 - One active Gmail account at a time.
 - Up to 25 recent messages are listed; the Gmail API returns IDs first, and the app fetches each message's details separately.
-- The first plain-text body part is shown. HTML rendering, attachment handling, pagination beyond the initial bounded list, persistent storage, background sync, and notifications are not implemented.
-- App-owned follow-up markers are held in memory and are not written to Gmail.
+- The first plain-text body part is shown. HTML rendering, attachment handling, pagination beyond the initial bounded list, background sync, and notifications are not implemented.
+- App-owned follow-up markers are cached locally and are not written to Gmail.
 - The app does not ask for refresh tokens or offline access. A later session may require authorization again.
 
 ## Official references

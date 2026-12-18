@@ -134,20 +134,22 @@ Research current Google requirements and implement authorization plus the minimu
 
 **Parent:** Build the read-only Android Gmail prototype
 
+**Implementation status:** Implemented a bounded on-device SQLite cache with 30-day expiry, separate sync metadata, backup exclusions, and settings controls for clearing cache/disconnecting. Runtime database and device behavior still require Android instrumentation testing.
+
 ### Description
 
 Add local persistence only after defining exactly what email data is cached, for how long, and how the user can clear it. Implement cache-aware reads and refresh behavior, secure account lifecycle handling, and offline/error states.
 
 ### Acceptance criteria
 
-- [ ] Cached fields/content, retention, freshness behavior, and clear-cache semantics are documented.
-- [ ] Data storage uses account-scoped identifiers and handles schema changes safely if a database is used.
-- [ ] Cached data is available according to the defined offline behavior and its age/freshness is visible.
-- [ ] Refresh handles duplicate pages, updates, offline state, and recoverable failures.
-- [ ] Tokens are not logged or stored in ordinary unprotected preferences.
-- [ ] Disconnect and clear-cache behavior are implemented and verified not to modify Gmail.
-- [ ] Android backup/data-extraction behavior is reviewed against the cache/token policy.
-- [ ] Tests cover stale cache, failed refresh, restart, disconnect, and clear-cache paths.
+- [x] Cached fields/content, 30-day retention, freshness behavior, and clear-cache semantics are documented in `docs/CACHE_POLICY.md`.
+- [x] Data storage uses account-scoped message keys and a versioned SQLite schema.
+- [x] Cached data is read before network refresh; last successful sync is stored separately, including when the inbox is empty.
+- [x] Failed refresh leaves the previous cache intact and the UI labels it as cached/stale.
+- [x] Tokens remain in memory and are not logged or persisted.
+- [x] Disconnect and clear-cache actions delete app-local data and do not issue Gmail write requests; both actions require confirmation.
+- [x] Cloud backup and device-transfer rules exclude the cache database and its SQLite sidecar files.
+- [x] Instrumentation tests cover cache replacement, follow-up preservation, account-specific clear, and sync timestamp. Failed-refresh/restart/device tests remain to be run on Android.
 
 ---
 

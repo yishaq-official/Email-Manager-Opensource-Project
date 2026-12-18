@@ -31,11 +31,11 @@
     <string name="account_description">When Gmail support is implemented, this screen will explain the requested access before you connect an account.</string>
     <string name="account_prototype_note">Prototype phase: no account sign-in or network access is implemented.</string>
     <string name="connect_google_account">Connect a Google account</string>
-    <string name="connect_not_implemented">Connection is not configured. Add a local OAuth client configuration and enable the Gmail API.</string>
+    <string name="connect_not_implemented">Gmail authorization is not available. Check the OAuth configuration and try again.</string>
     <string name="gmail_access_disclosure">Email Manager requests read-only access to Gmail messages and your Google account email address to identify the selected account. It does not send, delete, archive, or change your email. Message data is held in memory in this prototype and is cleared when the app process ends.</string>
     <string name="authorization_cancelled">Google authorization was cancelled. No account was connected.</string>
     <string name="authorization_failed">Could not authorize Gmail access: %1$s</string>
-    <string name="gmail_refresh">Refresh sample inbox</string>
+    <string name="gmail_refresh">Refresh inbox</string>
     <string name="gmail_loading">Loading Gmail messages…</string>
     <string name="gmail_connected_as">Connected as %1$s</string>
     <string name="gmail_disconnect">Disconnect account</string>

@@ -25,7 +25,6 @@ class GmailEmailRepository(
     @Volatile
     private var activeAccessToken: String? = null
 
-    private val memoryMessages = ConcurrentHashMap<String, EmailMessage>()
     private val states = ConcurrentHashMap<String, SyncState>()
 
     override fun getAccounts(): List<EmailAccount> = listOfNotNull(account)
@@ -62,7 +61,6 @@ class GmailEmailRepository(
     }
 
     fun clearCachedMessages(accountId: String) {
-        memoryMessages.clear()
         cacheStore.clearAccount(accountId)
         states[accountId] = SyncState.Idle
     }
@@ -72,7 +70,6 @@ class GmailEmailRepository(
             cacheStore.clearAccount(accountId)
             states.remove(accountId)
         }
-        memoryMessages.clear()
         account = null
         activeAccessToken = null
     }
@@ -89,9 +86,10 @@ class GmailEmailRepository(
         return runCatching {
             val fetched = apiClientFactory(accountId, token).listRecentMessages()
             cacheStore.replaceMessages(accountId, fetched)
-            fetched.forEach { memoryMessages[it.id] = it }
             val result = cacheStore.getMessages(accountId)
-            states[accountId] = SyncState.Ready(lastSuccessfulSync = formatSyncTime(System.currentTimeMillis()))
+            val syncTimestamp = System.currentTimeMillis()
+            cacheStore.markSyncSucceeded(accountId, syncTimestamp)
+            states[accountId] = SyncState.Ready(lastSuccessfulSync = formatSyncTime(syncTimestamp))
             result
         }.onFailure { error ->
             states[accountId] = if (error is GmailApiException && error.statusCode == 401) {
