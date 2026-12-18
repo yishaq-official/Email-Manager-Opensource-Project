@@ -1,0 +1,4 @@
+<resources>
+    <!-- Replace locally with the OAuth Web client ID used for Google token audience/ID-token validation. -->
+    <string name="google_server_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+</resources>

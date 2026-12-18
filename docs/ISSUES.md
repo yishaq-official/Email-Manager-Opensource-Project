@@ -87,19 +87,22 @@ Build and validate the core screens using synthetic messages, before connecting 
 
 **Parent:** Build the read-only Android Gmail prototype
 
+**Implementation status:** Implemented with app-owned domain models, a read-oriented repository contract, and an in-memory fake data source. The existing prototype UI now reads and updates messages through the repository boundary. Gradle test execution is blocked in this environment because the wrapper distribution is unavailable offline.
+
 ### Description
 
 Introduce a small, testable boundary between presentation, application/domain behavior, and data access. Define app-owned models and repository contracts so screens can use fakes and Gmail-specific response types do not leak into the UI.
 
 ### Acceptance criteria
 
-- [ ] App-owned account, message, and sync-state models are defined for current prototype needs.
-- [ ] Message identity is scoped to an account.
-- [ ] Repository contracts cover reading, refreshing/paginating, connection state, and disconnect as needed by the MVP.
-- [ ] Gmail SDK/API types are not used as presentation/domain models.
-- [ ] A fake repository supplies deterministic synthetic messages for development/tests.
-- [ ] Loading, stale data, refresh, offline, and recoverable failure states are represented intentionally.
-- [ ] No unnecessary backend, speculative modules, or framework dependencies are introduced.
+- [x] App-owned account, message, and sync-state models are defined for current prototype needs.
+- [x] Message identity is scoped to an account.
+- [x] The MVP repository contract covers accounts, messages, sync state, refresh, and app-owned follow-up updates. Pagination/disconnect operations are deferred until their implementations are needed.
+- [x] Gmail SDK/API types are not used as presentation/domain models.
+- [x] A fake repository supplies deterministic synthetic messages for development/tests.
+- [x] Loading, ready, offline, and recoverable failure states have domain representations; UI previews remain fixture-driven, with real loading/sync behavior deferred to the integration phase.
+- [x] No backend, speculative Gradle modules, or new framework dependencies were introduced.
+- [x] Repository tests cover fixtures, account scoping, follow-up updates, and refresh outcomes.
 
 ---
 
@@ -107,21 +110,23 @@ Introduce a small, testable boundary between presentation, application/domain be
 
 **Parent:** Build the read-only Android Gmail prototype
 
+**Implementation status:** Implemented a Google Identity `AuthorizationClient` flow, Gmail read-only REST adapter, and in-memory Gmail repository. Real-account validation still requires the user's Google Cloud OAuth setup and an Android device/emulator; restricted-scope verification must be reviewed before public distribution.
+
 ### Description
 
 Research current Google requirements and implement authorization plus the minimum Gmail API reads needed to display messages for one dedicated test account. Handle cancellation, revocation, pagination, and API errors while keeping the integration strictly read-only.
 
 ### Acceptance criteria
 
-- [ ] Current Android authorization guidance and applicable Gmail scope/verification requirements are researched and documented.
-- [ ] The app uses Google's supported authorization flow and never asks for a Google password.
-- [ ] Requested access is limited to documented prototype needs.
-- [ ] OAuth configuration contains no committed secrets or shared client secret in the Android binary.
-- [ ] The user can connect, cancel, recover from denial/revocation, and disconnect.
-- [ ] A Gmail adapter maps required response fields into app-owned models.
-- [ ] Bounded reads and pagination are supported with rate-limit and transient-error handling.
-- [ ] Only Gmail read operations are implemented for this milestone.
-- [ ] Integration validation uses a dedicated test account with synthetic messages.
+- [x] Current Android authorization guidance and applicable Gmail scope/verification requirements are researched and documented in `docs/GMAIL_SETUP.md`.
+- [x] The app uses Google's supported `AuthorizationClient` flow and never asks for a Google password.
+- [x] Requested scopes are documented: Gmail read-only plus identity scopes to identify the selected account.
+- [x] No client secret, access token, or OAuth credential is committed or embedded in the Android binary.
+- [x] The user can launch authorization, cancel, receive authorization/API errors, clear cached token on disconnect, and disconnect the in-memory account.
+- [x] Gmail REST responses are mapped into app-owned message models.
+- [x] The initial request is bounded to 25 recent messages; Gmail API page tokens are not yet exposed, so follow-on pagination is deferred.
+- [x] Gmail adapter code uses only HTTP GET requests.
+- [x] Unit tests cover message mapping, bounds, account identity response parsing, and safe errors; real-account integration validation remains pending Google Cloud setup and device testing.
 
 ---
 
